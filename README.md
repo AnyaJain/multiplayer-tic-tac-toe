@@ -6,4 +6,19 @@ The assignment is available [here](https://cs6201.github.io/s26/assets/Project.p
 
 [This](https://hackmd.io/@iss-spring-2026/S1WBWzzoWe) is where you can ask questions about it, for which you will receive answers [here](https://hackmd.io/@iss-spring-2026/ryZ_WGzibx).
 
-Good luck, have fun!
+README.md. Your repository must include a detailed README.md containing:
+• Your database schemas and instructions for initialising them.
+• The exact commands to start your web server and WebSocket services.
+• Any assumptions made during development.
+
+## PHASE 1
+
+### DATABASE SCHEMA
+    The relational data like name, uid, elo rating and more are stored locally? in table "users" in a MySQL database "relational_data".
+
+    The images that are scraped from websites are stored in a MongoDB database hosted online? using a MongoDB instance = Atlas. Project in Atlas is named "Git restore will to live - Identity-Verified Multiplayer Arena" and the cluster is FacialReconginitionCluster and the connection method is Drivers since we're using python.
+    Instructions for initializing databases:
+        MySQL:
+        MongoBD:
+
+
