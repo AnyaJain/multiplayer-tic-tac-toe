@@ -20,15 +20,32 @@ README.md. Your repository must include a detailed README.md containing:
 * Cluster is FacialReconginitionCluster and the connection method is Drivers since we're using python.
     
     ### Instructions for initializing databases:
+    ##### Installl the following dependencies
+    * initialize a project by uv init?
+    and change the install instructs to installl under current python env? ---> venv?
+    * pip install requests
+    * pip install pymongo python-dotenv
+
     #### MySQL:
+    1. Create a .env file and add the following credentials as below:
+    ```
+    #enter the credentials
+    mysql_host='localhost'  
+    mysql_user='user_name'       
+    mysql_password='your_password'
+    ```
+    Add the .env file to .gitignore
+    ```
+    echo ".env" >> .gitignore
+    ```
+    2. Run this command on the terminal to set up the MySQL database with the table
+    ```
+    mysql -u root -p < mysql_schema.sql
+    ```
     #### MongoBD:
     1. Create a cluster on MongoDB atlas with connection method : Driver
-    2. Obtain the connection string during connection phase
-    3. Install dependencies:
-    ```
-    pip install pymongo python-dotenv
-    ```
-    4. Make a .env file and input the connection credentials as below:
+    2. Obtain the connection string during connection phase and set the access to either 0.0.0.0/0 (anywhere) or your specific IP
+    3. Make a .env file and input the connection credentials as below:
     ```
     connnection_string=<str>
     username=<username>
@@ -37,7 +54,7 @@ README.md. Your repository must include a detailed README.md containing:
     ```
     echo ".env" >> .gitignore
     ```
-    
+
             
             
 
