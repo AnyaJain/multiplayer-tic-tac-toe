@@ -1,0 +1,202 @@
+/* 
+   main.css  —  shared ocean theme for every page
+ */
+
+/* ── Google Fonts ── */
+@import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700&display=swap');
+
+/* ── Variables ── */
+:root {
+  --blue:     #0046FF;
+  --blue-lt:  #3D7AFF;
+  --teal:     #73C8D2;
+  --teal-lt:  #A8E3EA;
+  --cream:    #F5F1DC;
+  --orange:   #FF9013;
+  --navy:     #001A3A;
+
+  --font-head: 'Boogaloo', cursive;
+  --font-body: 'Nunito', sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+}
+
+/* ── Reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── Base ── */
+html, body {
+  font-family: var(--font-body);
+  background: var(--navy);
+  color: var(--cream);
+  min-height: 100vh;
+}
+
+/* ── Animated ocean background ── */
+.ocean-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, var(--navy) 0%, #002a5e 60%, #004080 100%);
+  overflow: hidden;
+}
+
+.wave {
+  position: absolute;
+  width: 200%;
+  left: -50%;
+  border-radius: 45%;
+  opacity: 0.18;
+  animation: waveRoll linear infinite;
+}
+.wave1 { height: 340px; bottom: -80px;  background: var(--blue);    animation-duration: 9s; }
+.wave2 { height: 300px; bottom: -120px; background: var(--teal);    animation-duration: 13s; animation-direction: reverse; opacity: 0.12; }
+.wave3 { height: 260px; bottom: -160px; background: var(--blue-lt); animation-duration: 7s;  opacity: 0.09; }
+
+.bubbles { position: absolute; inset: 0; pointer-events: none; }
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(115, 200, 210, 0.15);
+  border: 1.5px solid rgba(115, 200, 210, 0.3);
+  animation: floatUp linear infinite;
+}
+.bubble:nth-child(1) { width: 12px; height: 12px; left: 10%; animation-duration: 8s;  animation-delay: 0s;   }
+.bubble:nth-child(2) { width: 7px;  height: 7px;  left: 20%; animation-duration: 11s; animation-delay: 2s;   }
+.bubble:nth-child(3) { width: 16px; height: 16px; left: 33%; animation-duration: 9s;  animation-delay: 4s;   }
+.bubble:nth-child(4) { width: 9px;  height: 9px;  left: 50%; animation-duration: 7s;  animation-delay: 1s;   }
+.bubble:nth-child(5) { width: 14px; height: 14px; left: 65%; animation-duration: 12s; animation-delay: 3s;   }
+.bubble:nth-child(6) { width: 6px;  height: 6px;  left: 78%; animation-duration: 10s; animation-delay: 5s;   }
+.bubble:nth-child(7) { width: 11px; height: 11px; left: 88%; animation-duration: 8s;  animation-delay: 0.5s; }
+.bubble:nth-child(8) { width: 18px; height: 18px; left: 42%; animation-duration: 14s; animation-delay: 6s;   }
+
+/* ── Card ── */
+.card {
+  position: relative;
+  z-index: 1;
+  background: rgba(245, 241, 220, 0.06);
+  backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(115, 200, 210, 0.35);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 48px rgba(0, 0, 0, 0.45);
+  padding: 40px 36px 36px;
+}
+
+/* ── Typography ── */
+h1, h2, h3, .heading {
+  font-family: var(--font-head);
+  letter-spacing: 0.02em;
+  color: var(--cream);
+}
+
+h1 { font-size: 38px; }
+h2 { font-size: 28px; }
+h3 { font-size: 20px; }
+
+.accent { color: var(--orange); }
+.muted  { color: rgba(115, 200, 210, 0.7); font-size: 13px; }
+
+/* ── Buttons ── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-head);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+  text-align: center;
+  text-decoration: none;
+}
+.btn:active  { transform: scale(0.97); }
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--orange);
+  color: var(--navy);
+  box-shadow: 0 4px 18px rgba(255, 144, 19, 0.35);
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 24px rgba(255, 144, 19, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-blue {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 4px 18px rgba(0, 70, 255, 0.35);
+}
+.btn-blue:hover:not(:disabled) {
+  box-shadow: 0 6px 24px rgba(0, 70, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--teal);
+  border: 1.5px solid rgba(115, 200, 210, 0.4);
+}
+.btn-ghost:hover:not(:disabled) { background: rgba(115, 200, 210, 0.08); }
+
+/* ── Progress bar ── */
+.progress-wrap {
+  height: 6px;
+  background: rgba(115, 200, 210, 0.15);
+  border-radius: 4px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--teal));
+  width: 0;
+  transition: width 0.5s ease;
+}
+.progress-bar.swim {
+  width: 40%;
+  animation: swimAlong 1.3s ease-in-out infinite;
+}
+
+/* ── Status messages ── */
+.status       { font-size: 13px; text-align: center; min-height: 20px; line-height: 1.5; color: rgba(115, 200, 210, 0.75); }
+.status.ok    { color: #5ee8a0; }
+.status.error { color: #ff6b7a; }
+.status.info  { color: var(--teal-lt); }
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid rgba(115, 200, 210, 0.15);
+  margin: 20px 0;
+}
+
+/* ── Keyframes ── */
+@keyframes waveRoll {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+@keyframes floatUp {
+  0%   { bottom: -20px; opacity: 0; transform: translateX(0);   }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { bottom: 110%; opacity: 0; transform: translateX(20px); }
+}
+@keyframes fishWiggle {
+  0%, 100% { transform: rotate(-4deg) translateY(0px);  }
+  50%       { transform: rotate(4deg)  translateY(-4px); }
+}
+@keyframes swimAlong {
+  0%   { margin-left: 0;    width: 40%; }
+  50%  { margin-left: 60%;  width: 40%; }
+  100% { margin-left: 100%; width: 0;   }
+}
