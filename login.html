@@ -1,0 +1,64 @@
+  <!-- try again button needs fixing -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title> Login </title>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+
+<body>
+
+<div class="ocean-bg">
+  <div class="wave wave1"></div>
+  <div class="wave wave2"></div>
+  <div class="wave wave3"></div>
+  <div class="bubbles">
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="fish-row">
+    <span class="fish">🐠</span>
+    <span class="fish">🐡</span>
+    <span class="fish">🦑</span>
+  </div>
+
+  <div class="title">ARENA <span>DEEP</span></div>
+  <div class="subtitle">🌊 biometric identity verification 🌊</div>
+
+  <!-- camera -->
+  <div class="cam-outer">
+    <div class="cam-inner" id="camInner">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="scanline" id="scanLine"></div>
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div class="cam-idle" id="idleOverlay">
+        <div class="idle-fish">🎣</div>
+        <div class="idle-label">camera sleeping...</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn btn-start" id="btnStart" onclick="startCam()">🐚 Wake Camera</button>
+  <button class="btn btn-primary" id="btnCapture" onclick="capture()" disabled>🔍 Verify Me!</button>
+  <button class="btn btn-secondary" id="btnRetry" onclick="reset()" style="display:none">↺ Try Again</button>
+
+  <div class="progress-wrap"><div class="progress-bar" id="bar"></div></div>
+  <div class="status" id="status">Wake the camera to dive in!</div>
+</div>
+<script src="login.js"></script>
+</body>
+</html>
