@@ -31,12 +31,6 @@ import mysql.connector
 
 # MysSQL related functions
 
-conn=mysql.connector.connect(
-    host=os.getenv('mysql_host'),
-    user=os.getenv('mysql_user'),
-    password=os.getenv('mysql_password'),
-    database=os.getenv('mysql_database'))
-
 
 
 
