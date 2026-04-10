@@ -4,36 +4,51 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lobby - Available Matches</title>
+    <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="lobby.css">
 </head>
 <body>
-    <header>
-        <h1>Lobby</h1>
-        <p>Find your match! Here are the available people waiting for a match.</p>
-    </header>
-    <main>
+    <div class="ocean-bg">
+        <div class="wave wave1"></div>
+        <div class="wave wave2"></div>
+        <div class="wave wave3"></div>
+        <div class="bubbles">
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+            <div class="bubble"></div>
+        </div>
+    </div>
+    <div class="card lobby-card">
+        <h1 class="heading">Lobby</h1>
+        <p class="muted">Find your match! Here are the available people waiting for a match.</p>
         <div class="lobby-container">
             <div class="person-card">
                 <img src="https://via.placeholder.com/100" alt="Person 1">
-                <h2>Alice Johnson</h2>
-                <p>ID: 12345</p>
+                <h3>Alice Johnson</h3>
+                <p class="muted">ID: 12345</p>
             </div>
             <div class="person-card">
                 <img src="https://via.placeholder.com/100" alt="Person 2">
-                <h2>Bob Smith</h2>
-                <p>ID: 67890</p>
+                <h3>Bob Smith</h3>
+                <p class="muted">ID: 67890</p>
             </div>
             <div class="person-card">
                 <img src="https://via.placeholder.com/100" alt="Person 3">
-                <h2>Charlie Brown</h2>
-                <p>ID: 54321</p>
+                <h3>Charlie Brown</h3>
+                <p class="muted">ID: 54321</p>
             </div>
             <div class="person-card">
                 <img src="https://via.placeholder.com/100" alt="Person 4">
-                <h2>Diana Prince</h2>
-                <p>ID: 09876</p>
+                <h3>Diana Prince</h3>
+                <p class="muted">ID: 09876</p>
             </div>
+    
         </div>
-    </main>
+    </div>
 </body>
 </html>

@@ -1,61 +1,49 @@
-body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f4f4;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
+/* Lobby-specific styles integrated with ocean theme */
 
-header {
-    background-color: #333;
-    color: white;
-    padding: 20px;
-    text-align: center;
-    width: 100%;
-}
-
-h1 {
-    margin: 0;
-}
-
-main {
-    padding: 20px;
-    width: 100%;
-    max-width: 1200px;
+.lobby-card {
+  max-width: 800px;
+  margin: 50px auto;
 }
 
 .lobby-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
 }
 
 .person-card {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 20px;
-    text-align: center;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    width: 200px;
+  background: rgba(245, 241, 220, 0.08);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(115, 200, 210, 0.3);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  text-align: left;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  width: 360px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.person-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 .person-card img {
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    margin-bottom: 10px;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid rgba(115, 200, 210, 0.4);
+  margin-bottom: 10px;
 }
 
-.person-card h2 {
-    margin: 10px 0;
-    font-size: 1.2em;
+.person-card h3 {
+  margin: 10px 0 5px;
+  font-size: 16px;
 }
 
 .person-card p {
-    margin: 5px 0;
-    color: #666;
+  margin: 0;
+  font-size: 12px;
 }
