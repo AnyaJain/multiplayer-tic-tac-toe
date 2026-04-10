@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumPy Tic Tac Toe</title>
+    
+    <link rel="stylesheet" href="https://pyscript.net/releases/2026.2.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2026.2.1/core.js"></script>
+    
+    <py-config>
+        packages = ["numpy"]
+    </py-config>
+
+    <style>
+        /* Prevents the config text from flashing on screen */
+        py-config { display: none; }
+
+        body { font-family: system-ui, sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .board { 
+            display: grid; 
+            grid-template-columns: repeat(3, 100px); 
+            gap: 5px; 
+            margin-bottom: 20px;
+        }
+        .cell { 
+            width: 100px; height: 100px; 
+            font-size: 2rem; cursor: pointer; 
+            background-color: #f8f9fa; border: 2px solid #dee2e6;
+            transition: background 0.2s;
+        }
+        .cell:hover { background-color: #e9ecef; }
+        #status { text-align: center; font-size: 1.2rem; font-weight: bold; min-height: 1.5em; }
+        
+        /* Optional: Style for X and O colors */
+        .x-player { color: #007bff; }
+        .o-player { color: #dc3545; }
+    </style>
+</head>
+
+<body>
+    <div class="game-container">
+        <h2 style="text-align:center">Tic-Tac-Toe</h2>
+        <div id="board" class="board">
+            <button id="btn-0-0" class="cell" py-click="make_move(0, 0)"></button>
+            <button id="btn-0-1" class="cell" py-click="make_move(0, 1)"></button>
+            <button id="btn-0-2" class="cell" py-click="make_move(0, 2)"></button>
+            <button id="btn-1-0" class="cell" py-click="make_move(1, 0)"></button>
+            <button id="btn-1-1" class="cell" py-click="make_move(1, 1)"></button>
+            <button id="btn-1-2" class="cell" py-click="make_move(1, 2)"></button>
+            <button id="btn-2-0" class="cell" py-click="make_move(2, 0)"></button>
+            <button id="btn-2-1" class="cell" py-click="make_move(2, 1)"></button>
+            <button id="btn-2-2" class="cell" py-click="make_move(2, 2)"></button>
+        </div>
+        <p id="status">Loading Python Environment...</p>
+    </div>
+
+    <script type="py">
+        import numpy as np
+        from pyscript import document
+
+        board = np.zeros((3, 3), dtype=int)
+        current_player = 1
+        game_active = True
+        mapping = {1: "X", 2: "O"}
+
+        # Set initial status once Python is ready
+        document.querySelector("#status").innerText = "Player X's Turn"
+
+        def make_move(row, col):
+            global current_player, game_active
+            
+            if game_active and board[row, col] == 0:
+                board[row, col] = current_player
+                btn = document.querySelector(f"#btn-{row}-{col}")
+                btn.innerText = mapping[current_player]
+                
+                # Add color classes
+                btn.classList.add("x-player" if current_player == 1 else "o-player")
+                
+                if check_win(board, current_player):
+                    document.querySelector("#status").innerText = f"Player {mapping[current_player]} Wins!"
+                    game_active = False
+                    return
+                
+                if not np.any(board == 0):
+                    document.querySelector("#status").innerText = "It's a Draw!"
+                    game_active = False
+                    return
+
+                current_player = 2 if current_player == 1 else 1
+                document.querySelector("#status").innerText = f"Player {mapping[current_player]}'s Turn"
+
+        def check_win(b, p):
+            if any(np.all(b == p, axis=0)) or any(np.all(b == p, axis=1)): return True
+            if np.all(np.diag(b) == p) or np.all(np.diag(np.fliplr(b)) == p): return True
+            return False
+    </script>
+</body>
+</html>
