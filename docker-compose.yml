@@ -13,7 +13,7 @@ services:
       - .env
 
     environment:
-      mysql_host: mysql
+      mysql_host: localhost
       connection_string: ${connection_string}
 
     command: python scraper.py
@@ -33,7 +33,7 @@ services:
 
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./initdb:/docker-entrypoint-initdb.d
+      - ./initdb:/docker-entrypoint-initdb.d:Z
 
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
@@ -44,5 +44,5 @@ services:
 
 volumes:
   mysql_data:
-  
+
 
