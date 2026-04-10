@@ -38,10 +38,7 @@ README.md. Your repository must include a detailed README.md containing:
     ```
     echo ".env" >> .gitignore
     ```
-    2. Run this command on the terminal to set up the MySQL database with the table
-    ```
-    mysql -u root -p < mysql_schema.sql
-    ```
+
     #### MongoBD:
     1. Create a cluster on MongoDB atlas with connection method : Driver
     2. Obtain the connection string during connection phase and set the access to either 0.0.0.0/0 (anywhere) or your specific IP
@@ -54,8 +51,13 @@ README.md. Your repository must include a detailed README.md containing:
     ```
     echo ".env" >> .gitignore
     ```
-
-
+    ####
+    Run this command on the terminal to set up docker to work on the project [ANYA & ARNAV!]
+    ```
+    docker-compose up--build
+    ```
+    if you don't haven't, then install package 'docker-compose-switch' to provide command 'docker-compose'
+    ```
             
             
 
