@@ -4,12 +4,11 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from utils import login_with_face, logout, get_uid_from_session
+from utils.auth import login_with_face, logout, get_uid_from_session
 
 app = FastAPI()
-app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
-templates = Jinja2Templates(directory="frontend")
-
+app.mount("/static", StaticFiles(directory="."), name="static")
+templates = Jinja2Templates(directory=".")
 # ── Request body model ────────────────────────────────────────
 class LoginPayload(BaseModel):
     image: str   # base64 data-URL from the webcam
@@ -17,7 +16,7 @@ class LoginPayload(BaseModel):
 # ── Pages ─────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="login.html")
 
 # ── Auth endpoints ────────────────────────────────────────────
 @app.post("/auth/login")
