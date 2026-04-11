@@ -1,22 +1,29 @@
 FROM python:3.11-slim
 
-WORKDIR /app
+# system deps needed to compile face-recognition
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    libopenblas-dev \
+    liblapack-dev \
+    libx11-dev \
+    && rm -rf /var/lib/apt/lists/*
 
+WORKDIR /app
 COPY . .
 
-RUN pip install --no-cache-dir\
+RUN pip install --no-cache-dir \
     requests \
-    pymongo
-
-RUN pip install --no-cache-dir\
+    pymongo \
+    fastapi \
+    uvicorn \
     pillow \
-    mysql-connector-python
+    mysql-connector-python \
+    python-dotenv \
+    numpy \
+    face-recognition \
+    jinja2
 
-RUN pip install --no-cache-dir\
-    python-dotenv
-    
 RUN chmod -R 755 /app
 
-CMD ["python3", "scraper.py"]
-
-
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

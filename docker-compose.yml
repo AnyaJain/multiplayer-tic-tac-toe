@@ -1,48 +1,34 @@
 version: "3.9"
-
 services:
   app:
     build: .
+    ports:
+      - "8000:8000"
     container_name: scraper_app
-
     depends_on:
       mysql:
         condition: service_healthy
-
     env_file:
       - .env
-
-    environment:
-      mysql_host: localhost
-      connection_string: ${connection_string}
-
-    command: python scraper.py
-
-
+    volumes:
+      - .:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
   mysql:
     image: mysql:8.0
     container_name: mysql_db
     restart: always
-
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: relational_data
-
     ports:
       - "3307:3306"
-
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./initdb:/docker-entrypoint-initdb.d:Z
-
+      - ./mysql_schema.sql:/docker-entrypoint-initdb.d/mysql_schema.sql:Z
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpassword"]
       interval: 5s
       retries: 10
       timeout: 5s
-
-
 volumes:
   mysql_data:
-
-

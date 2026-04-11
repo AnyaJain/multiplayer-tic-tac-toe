@@ -53,9 +53,27 @@ def insert_RelData(row:dict):
         cursor.close()
         conn.close()        
 
+def get_user_details(uid: str):
+    conn = mysql.connector.connect(
+        host=os.getenv('mysql_host'),
+        user=os.getenv('mysql_user'),
+        password=os.getenv('mysql_password'),
+        database=os.getenv('mysql_database')
+    )
+    cursor = conn.cursor(dictionary=True) # dictionary=True makes it easy to access user['name']
+    
+    query = "SELECT name, elo_rating FROM users WHERE uid = %s"
+    cursor.execute(query, (uid,))
+    result = cursor.fetchone()
+    
+    cursor.close()
+    conn.close()
+    return result
 
-
-
-
-
-
+if __name__ == "__main__":
+    print("--- SEEDER STARTING ---")
+    try:
+        seed_from_csv() # Or whatever you named your seeding function
+        print("--- SEEDING COMPLETE ---")
+    except Exception as e:
+        print(f"!!! SEEDING FAILED: {e}")

@@ -5,6 +5,15 @@ from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from utils.auth import login_with_face, logout, get_uid_from_session
+import csv
+from db import insert_RelData
+
+def seed_database():
+    with open('batch_data.csv', mode='r') as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            # This uses your existing function to push CSV rows into MySQL
+            insert_RelData(row)
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="."), name="static")
@@ -43,3 +52,7 @@ async def do_logout(request: Request, response: Response):
         logout(token)
     response.delete_cookie("session")
     return {"success": True}
+
+@app.get("/lobby")
+async def lobby_page(request: Request):
+    return templates.TemplateResponse(request=request, name="lobby.html")
