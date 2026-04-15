@@ -10,6 +10,9 @@ from utils.auth import login_with_face, logout, get_uid_from_session
 import csv
 from db import insert_RelData
 
+from fastapi import WebSocket, WebSocketDisconnect
+from lobby_classes import ConnectionManager
+
 def seed_database():
     with open('batch_data.csv', mode='r') as file:
         reader = csv.DictReader(file)
@@ -18,6 +21,7 @@ def seed_database():
             insert_RelData(row)
 
 app = FastAPI()
+manager = ConnectionManager()
 app.mount("/static", StaticFiles(directory="."), name="static")
 templates = Jinja2Templates(directory=".")
 # ── Request body model ────────────────────────────────────────
@@ -61,4 +65,16 @@ async def lobby_page(request: Request):
     uid = get_uid_from_session(token)
     if uid is None:
         return RedirectResponse(url="/")
+    # if uid doesn't match, or doesn't exist you can't go to lobby.
+    # redirect to login.
     return templates.TemplateResponse(request=request, name="lobby.html")
+
+@app.websocket("/ws/{uid}")
+async def websocket_endpoint(websocket: WebSocket, uid: str):
+    await manager.connect(uid, websocket)
+    try:
+        while True:
+            data = await websocket.receive_json()
+            # Client actions and game state updates will be routed here
+    except WebSocketDisconnect:
+        await manager.disconnect(uid)

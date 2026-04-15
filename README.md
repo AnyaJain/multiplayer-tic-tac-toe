@@ -62,3 +62,6 @@ README.md. Your repository must include a detailed README.md containing:
             
 
 
+
+# Useful Resources
+Shoutout slingacademy for actually useful mongodb tutorials

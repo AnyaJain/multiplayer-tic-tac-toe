@@ -8,6 +8,7 @@ db=MongDB() #create a database
 
 from db import insert_RelData
 
+print("============ SCRAPER START =======")
 with open("batch_data.csv", "r") as file:
     reader=csv.DictReader(file)
     rows=list(reader)
@@ -25,7 +26,7 @@ for row in rows:
         response=requests.get(get_request_argument,timeout=5)
         response.raise_for_status()  # needed for 404 and code errors
         image=response.content #raw bytes
-        
+        # print(f"{uid} SUCCESSFULL")
         try:
             Image.open(BytesIO(response.content)).verify()
         except Exception:
@@ -59,3 +60,4 @@ for row in rows:
         print(f"[{uid}]invalid image, error {e} url: https://{url}")
         continue
 
+print("============ SCRAPER END =======")

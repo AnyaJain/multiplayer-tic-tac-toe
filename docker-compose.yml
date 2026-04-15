@@ -12,6 +12,10 @@ services:
       - .env
     volumes:
       - .:/app
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+      # all this does is test if dns is working. should not affect anything else
     command: uvicorn main:app --host 0.0.0.0 --port 8000
   mysql:
     image: mysql:8.0
