@@ -26,10 +26,17 @@ sessions = {}
 
 def login_with_face(image_bytes: bytes) -> dict | None:
 
+    if find_closest_match is None:
+        return None
     # Step 1: fetch all images from MongoDB
     db_images = {}
     for doc in images_col.find({}, {"uid": 1, "image_bytes": 1, "_id": 0}):
         db_images[doc["uid"]] = doc["image_bytes"]
+
+    if not db_images:
+        print("ERROR: No images found in database")
+        return None
+    
     print(f"Comparing against {len(db_images)} records...")
 
     # Step 2: call the black box
@@ -76,5 +83,7 @@ def logout(token: str):
 
 
 def get_uid_from_session(token: str) -> str | None:
+    if not token: # [EDIT] Added explicit null check
+        return None
     return sessions.get(token)
 
