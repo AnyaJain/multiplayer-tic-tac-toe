@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/static/lobby.css">
 </head>
 <body>
+    <!-- [ADDED] Ocean background theme matching login page -->
     <div class="ocean-bg">
         <div class="wave wave1"></div>
         <div class="wave wave2"></div>
@@ -23,32 +24,113 @@
             <div class="bubble"></div>
         </div>
     </div>
+
     <div class="card lobby-card">
-        <h1 class="heading">Lobby</h1>
-        <p class="muted">Find your match! Here are the available people waiting for a match.</p>
-        <div class="lobby-container">
-            <div class="person-card">
-                <img src="https://via.placeholder.com/100" alt="Person 1">
-                <h3>Alice Johnson</h3>
-                <p class="muted">ID: 12345</p>
+        <div class="lobby-header">
+            <h1 class="heading">🌊 Arena Deep Lobby</h1>
+            <div class="user-info">
+                <span id="user-name">Loading...</span>
+                <span class="muted">ELO: <span id="user-elo">----</span></span>
+                <button class="btn btn-ghost btn-small" id="logout-btn">Logout</button>
             </div>
-            <div class="person-card">
-                <img src="https://via.placeholder.com/100" alt="Person 2">
-                <h3>Bob Smith</h3>
-                <p class="muted">ID: 67890</p>
+        </div>
+        
+        <!-- [ADDED] Tab navigation between lobby and leaderboard -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="players">Online Players</button>
+            <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+        </div>
+
+        <!-- [ADDED] Online players view -->
+        <div class="tab-content active" id="players-tab">
+            <p class="muted">Challenge someone to a match! Live updates via WebSocket.</p>
+            <div class="lobby-container" id="lobby-container">
+                <p class="status info">Connecting to lobby...</p>
             </div>
-            <div class="person-card">
-                <img src="https://via.placeholder.com/100" alt="Person 3">
-                <h3>Charlie Brown</h3>
-                <p class="muted">ID: 54321</p>
+        </div>
+
+        <!-- [ADDED] Leaderboard view -->
+        <div class="tab-content" id="leaderboard-tab">
+            <p class="muted">Global rankings sorted by ELO rating</p>
+            <div class="leaderboard-container">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>ELO</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <tr><td colspan="4" class="status info">Loading...</td></tr>
+                    </tbody>
+                </table>
             </div>
-            <div class="person-card">
-                <img src="https://via.placeholder.com/100" alt="Person 4">
-                <h3>Diana Prince</h3>
-                <p class="muted">ID: 09876</p>
-            </div>
-    
         </div>
     </div>
+
+    <!-- [ADDED] Challenge notification modal -->
+    <div class="modal" id="challenge-modal">
+        <div class="modal-content card">
+            <h2>🎯 Challenge Received!</h2>
+            <p><strong id="challenger-name">Player</strong> wants to battle!</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="accept-challenge">Accept</button>
+                <button class="btn btn-ghost" id="decline-challenge">Decline</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [ADDED] Game board modal for tic-tac-toe -->
+    <div class="modal" id="game-modal">
+        <div class="modal-content card game-card">
+            <div class="game-header">
+                <h2>🎮 Tic-Tac-Toe Arena</h2>
+                <p id="game-status" class="status info">Your turn!</p>
+            </div>
+            
+            <div class="game-info">
+                <div class="player-info">
+                    <span class="player-label">You (<span id="your-symbol">X</span>)</span>
+                </div>
+                <div class="player-info">
+                    <span class="player-label">Opponent (<span id="opponent-symbol">O</span>)</span>
+                    <span id="opponent-name-game">Player</span>
+                </div>
+            </div>
+
+            <!-- [ADDED] 3x3 tic-tac-toe board -->
+            <div class="game-board" id="game-board">
+                <div class="cell" data-cell="0"></div>
+                <div class="cell" data-cell="1"></div>
+                <div class="cell" data-cell="2"></div>
+                <div class="cell" data-cell="3"></div>
+                <div class="cell" data-cell="4"></div>
+                <div class="cell" data-cell="5"></div>
+                <div class="cell" data-cell="6"></div>
+                <div class="cell" data-cell="7"></div>
+                <div class="cell" data-cell="8"></div>
+            </div>
+
+            <button class="btn btn-ghost" id="forfeit-btn">Forfeit Match</button>
+        </div>
+    </div>
+
+    <!-- [ADDED] Game over modal -->
+    <div class="modal" id="gameover-modal">
+        <div class="modal-content card">
+            <h2 id="gameover-title">🏆 Victory!</h2>
+            <p id="gameover-message">Congratulations!</p>
+            <div class="elo-change">
+                <span class="muted">ELO Change: </span>
+                <span id="elo-delta">+0</span>
+            </div>
+            <button class="btn btn-primary" id="return-lobby">Return to Lobby</button>
+        </div>
+    </div>
+
+    <!-- [ADDED] WebSocket client script -->
+    <script src="/static/lobby.js"></script>
 </body>
 </html>

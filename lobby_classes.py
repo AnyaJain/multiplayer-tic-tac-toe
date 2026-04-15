@@ -117,4 +117,58 @@ class GameRoom:
 class ConnectionManager:
     def __init__(self):
         self.active_connections: dict[str, WebSocket] = {}
-        self.rooms: dict
+        self.rooms: dict[str, GameRoom] = {}  # [CHANGE] Added type hint and initialization
+        
+    # [ADDED] Handle new WebSocket connection
+    async def connect(self, uid: str, websocket: WebSocket):
+        await websocket.accept()
+        self.active_connections[uid] = websocket
+        update_user_online_status(uid, True)  # Set user as online in MySQL
+        await self.broadcast_lobby_update()  # Notify all users of lobby change
+    
+    # [ADDED] Handle WebSocket disconnection
+    async def disconnect(self, uid: str):
+        if uid in self.active_connections:
+            del self.active_connections[uid]
+        update_user_online_status(uid, False)  # Set user as offline in MySQL
+        
+        # Check if user was in an active game and forfeit
+        for room_id, room in list(self.rooms.items()):
+            if uid in room.players and room.active:
+                # User disconnected mid-game - forfeit
+                winner_uid = room.players[1] if room.players[0] == uid else room.players[0]
+                update_elo_forfeit(uid, winner_uid)
+                
+                # Notify opponent
+                if winner_uid in self.active_connections:
+                    await self.active_connections[winner_uid].send_json({
+                        "type": "game_over",
+                        "winner": winner_uid,
+                        "board": room.board,
+                        "reason": "opponent_disconnect"
+                    })
+                
+                # Remove room
+                del self.rooms[room_id]
+        
+        await self.broadcast_lobby_update()  # Update lobby for remaining users
+    
+    # [ADDED] Send lobby update to all connected users
+    async def broadcast_lobby_update(self):
+        users = get_online_users()  # Fetch from MySQL
+        
+        # Convert to list of dicts for JSON serialization
+        user_list = [
+            {"uid": u["uid"], "name": u["name"], "elo_rating": u["elo_rating"]}
+            for u in users
+        ]
+        
+        # Send to all connected clients
+        for uid, ws in list(self.active_connections.items()):
+            try:
+                await ws.send_json({
+                    "type": "lobby_update",
+                    "users": user_list
+                })
+            except Exception as e:
+                print(f"Failed to send lobby update to {uid}: {e}")

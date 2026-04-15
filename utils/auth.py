@@ -77,3 +77,4 @@ def logout(token: str):
 
 def get_uid_from_session(token: str) -> str | None:
     return sessions.get(token)
+
