@@ -1,4 +1,5 @@
 import os
+import uuid
 import mysql.connector
 from fastapi import WebSocket, WebSocketDisconnect
 from db import MongDB # Assumed from your db.py
@@ -47,6 +48,35 @@ def update_elo_forfeit(loser_uid: str, winner_uid: str):
     cursor.close()
     conn.close()
 
+def update_elo_normal(p1_uid: str, p2_uid: str, p1_score: float):
+    conn = mysql.connector.connect(
+        host=os.getenv('mysql_host'),
+        user=os.getenv('mysql_user'),
+        password=os.getenv('mysql_password'),
+        database=os.getenv('mysql_database')
+    )
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT uid, elo_rating FROM users WHERE uid IN (%s, %s)", (p1_uid, p2_uid))
+    users = {row['uid']: row['elo_rating'] for row in cursor.fetchall()}
+
+    if len(users) == 2:
+        r_1 = users[p1_uid]
+        r_2 = users[p2_uid]
+
+        e_1 = 1 / (1 + 10 ** ((r_2 - r_1) / 400))
+        e_2 = 1 / (1 + 10 ** ((r_1 - r_2) / 400))
+
+        k = 32
+        new_1 = round(r_1 + k * (p1_score - e_1))
+        new_2 = round(r_2 + k * ((1.0 - p1_score) - e_2))
+
+        cursor.execute("UPDATE users SET elo_rating = %s WHERE uid = %s", (new_1, p1_uid))
+        cursor.execute("UPDATE users SET elo_rating = %s WHERE uid = %s", (new_2, p2_uid))
+        conn.commit()
+
+    cursor.close()
+    conn.close()
+
 def get_online_users():
     conn = mysql.connector.connect(
         host=os.getenv('mysql_host'),
@@ -61,10 +91,24 @@ def get_online_users():
     conn.close()
     return users
 
+def check_winner(board):
+    winning_combos = [
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),
+        (0, 4, 8), (2, 4, 6)
+    ]
+    for a, b, c in winning_combos:
+        if board[a] and board[a] == board[b] == board[c]:
+            return board[a] 
+    if None not in board:
+        return "Draw"
+    return None
+
 # --- Classes ---
 
 class GameRoom:
     def __init__(self, p1_uid, p2_uid):
+        self.room_id = str(uuid.uuid4())
         self.players = [p1_uid, p2_uid]
         self.board = [None] * 9
         self.turn = p1_uid
@@ -73,54 +117,4 @@ class GameRoom:
 class ConnectionManager:
     def __init__(self):
         self.active_connections: dict[str, WebSocket] = {}
-        self.rooms: dict[str, GameRoom] = {}
-
-    async def connect(self, uid: str, websocket: WebSocket):
-        await websocket.accept()
-        self.active_connections[uid] = websocket
-        
-        # MySQL update
-        update_user_online_status(uid, True)
-        
-        # Broadcast updated lobby to all
-        await self.broadcast_lobby()
-
-    async def disconnect(self, uid: str):
-        if uid in self.active_connections:
-            del self.active_connections[uid]
-        
-        # MySQL update
-        update_user_online_status(uid, False)
-
-        room_to_delete = None
-        for room_id, room in self.rooms.items():
-            if room.active and uid in room.players:
-                winner_uid = room.players[0] if room.players[1] == uid else room.players[1]
-                
-                # Update Elo
-                update_elo_forfeit(loser_uid=uid, winner_uid=winner_uid)
-                
-                room.active = False
-                room_to_delete = room_id
-
-                if winner_uid in self.active_connections:
-                    await self.active_connections[winner_uid].send_json({
-                        "type": "game_over",
-                        "reason": "opponent_disconnected",
-                        "winner": winner_uid
-                    })
-                break
-
-        if room_to_delete:
-            del self.rooms[room_to_delete]
-
-        # Broadcast updated lobby to all
-        await self.broadcast_lobby()
-
-    async def broadcast_lobby(self):
-        online_users = get_online_users()
-        for connection in self.active_connections.values():
-            await connection.send_json({
-                "type": "lobby_update",
-                "users": online_users
-            })
+        self.rooms: dict
