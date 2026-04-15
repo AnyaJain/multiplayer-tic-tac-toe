@@ -7,10 +7,13 @@ from dotenv import load_dotenv
 import os #used to read env variables
 load_dotenv() #this loads .env file
 
+def seed_from_csv():
+    pass
+# temporarily here, while seed_from_csv not defined elsewhere.
 
 class MongDB:
     def __init__(self):
-        connection_string=os.getenv("connection_string")
+        connection_string=os.getenv("MONGO_URI")
         if not connection_string: #error handling
             raise ValueError("Connection string not set")
         
@@ -20,11 +23,15 @@ class MongDB:
 
     # When this function is called, an insertion is made to the MongoDB database
     def insert_result(self,uid:str,image:bytes):
-        self.collection.insert_one({
-            "uid":uid,
-            "image_bytes":image
-        })
-
+        self.collection.update_one(
+            {"uid": uid}, #find by uid
+            {"$set": {
+                "uid":uid,
+                "image_bytes":image
+                }
+            },
+            upsert=True #if doesn't exist, insert
+        )
 
 #connecting mysql
 import mysql.connector

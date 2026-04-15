@@ -3,6 +3,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
+
 from pydantic import BaseModel
 from utils.auth import login_with_face, logout, get_uid_from_session
 import csv
@@ -55,4 +57,8 @@ async def do_logout(request: Request, response: Response):
 
 @app.get("/lobby")
 async def lobby_page(request: Request):
+    token = request.cookies.get("session")
+    uid = get_uid_from_session(token)
+    if uid is None:
+        return RedirectResponse(url="/")
     return templates.TemplateResponse(request=request, name="lobby.html")
