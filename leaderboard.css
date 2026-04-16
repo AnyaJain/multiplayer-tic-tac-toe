@@ -63,3 +63,96 @@ body::after {
   background: url("https://www.transparenttextures.com/patterns/wavecut.png");
   opacity: 0.3;
 }
+/* 🌊 Sandy beach base */
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 🏖️ Sand layer at bottom */
+.sand {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+  background: linear-gradient(to top, #f4e2d8, #f5deb3);
+  z-index: -1;
+}
+
+/* 🐚 Shell decorations */
+.shell {
+  position: fixed;
+  width: 40px;
+  opacity: 0.8;
+  z-index: 1;
+}
+
+/* Different shell positions */
+.shell1 {
+  bottom: 20px;
+  left: 10%;
+}
+
+.shell2 {
+  bottom: 40px;
+  right: 15%;
+}
+
+.shell3 {
+  bottom: 10px;
+  left: 40%;
+}
+
+/* 🌂 Beach umbrella */
+.umbrella {
+  position: fixed;
+  bottom: 150px; /* sits right above sand */
+  right: 80px;   /* adjust horizontal spacing */
+  width: 120px;
+  height: 160px;
+  z-index: 2;
+}
+
+/* Umbrella top */
+.umbrella::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 60px;
+  background: repeating-linear-gradient(
+    45deg,
+    red,
+    red 10px,
+    white 10px,
+    white 20px
+  );
+  border-radius: 60px 60px 0 0;
+}
+
+/* Stick */
+.umbrella::after {
+  content: "";
+  position: absolute;
+  top: 55px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 100px;
+  background: #5c4033;
+  border-radius: 3px;
+}   
+
+/* 🌊 Floating wave animation */
+@keyframes waveMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50px); }
+}
+
+body::after {
+  animation: waveMove 4s linear infinite;
+}
+.table-container {
+  backdrop-filter: blur(5px);
+}
