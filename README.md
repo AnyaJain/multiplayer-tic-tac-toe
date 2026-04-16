@@ -59,8 +59,11 @@ README.md. Your repository must include a detailed README.md containing:
     if you don't haven't, then install package 'docker-compose-switch' to provide command 'docker-compose'
     ```
             
-            
-
+### dependencies to install for leader board server       
+```
+npm init -y
+npm install express mysql2 cors
+```
 
 
 # Useful Resources
