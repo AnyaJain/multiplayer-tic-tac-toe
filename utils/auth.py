@@ -4,13 +4,16 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 load_dotenv()
 
-from utils.facial_recognition_module import find_closest_match
+from utils.facial_recognition_module import find_closest_match, build_encodings_cache
 from db import get_user_details
 import mysql.connector
 
 # ── MongoDB ───────────────────────────────────────────────────
 mongo_client = MongoClient(os.getenv("connection_string"))
 images_col   = mongo_client["ImgAssetStorage_DB"]["results"]
+
+db_images = {doc["uid"]: doc["image_bytes"] for doc in images_col.find({}, {"uid": 1, "image_bytes": 1, "_id": 0})}
+encodings_cache = build_encodings_cache(db_images)
 
 # ── MySQL ─────────────────────────────────────────────────────
 def get_mysql():
