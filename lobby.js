@@ -15,13 +15,14 @@ document.addEventListener('DOMContentLoaded', init);
 async function init() {
     // Get current user info from server
     await loadUserInfo();
-    
-    // Connect WebSocket
     connectWebSocket();
+
+    await fetchOnlinePlayers();
     
+    setInterval(fetchOnlinePlayers, 10000);
+
     // Setup event listeners
     setupEventListeners();
-    
     // Load leaderboard
     loadLeaderboard();
 }
@@ -38,7 +39,7 @@ async function loadUserInfo() {
         currentUid = data.uid;
         currentUserName = data.name;
         currentElo = data.elo_rating;
-        
+
         document.getElementById('user-name').textContent = currentUserName;
         document.getElementById('user-elo').textContent = currentElo;
     } catch (e) {
@@ -47,29 +48,29 @@ async function loadUserInfo() {
     }
 }
 
-// [ADDED] Establish WebSocket connection for real-time updates
+// [TODO] // [ADDED] Establish WebSocket connection for real-time updates
 function connectWebSocket() {
     // Use wss:// for HTTPS, ws:// for HTTP
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${protocol}//${window.location.host}/ws/${currentUid}`;
-    
+
     ws = new WebSocket(wsUrl);
-    
+
     ws.onopen = () => {
         console.log('WebSocket connected');
         setStatus('Connected to lobby', 'ok');
     };
-    
+
     ws.onmessage = (event) => {
         const msg = JSON.parse(event.data);
         handleWebSocketMessage(msg);
     };
-    
+
     ws.onerror = (error) => {
         console.error('WebSocket error:', error);
         setStatus('Connection error', 'error');
     };
-    
+
     ws.onclose = () => {
         console.log('WebSocket disconnected');
         setStatus('Disconnected from lobby', 'error');
@@ -81,7 +82,7 @@ function connectWebSocket() {
 // [ADDED] Route incoming WebSocket messages to appropriate handlers
 function handleWebSocketMessage(msg) {
     console.log('Received:', msg);
-    
+
     switch (msg.type) {
         case 'lobby_update':
             updateLobby(msg.users);
@@ -109,12 +110,13 @@ function handleWebSocketMessage(msg) {
 // [ADDED] Update lobby with current online players
 function updateLobby(users) {
     const container = document.getElementById('lobby-container');
-    
+    if (!container) return;
+    container.innerHTML = '';
     if (!users || users.length === 0) {
         container.innerHTML = '<p class="status muted">No other players online</p>';
         return;
     }
-    
+
     container.innerHTML = '';
     users.forEach(user => {
         const card = document.createElement('div');
@@ -122,19 +124,21 @@ function updateLobby(users) {
         if (user.uid === currentUid) {
             card.classList.add('self');
         }
-        
+
+        // <img src="https://via.placeholder.com/100" alt="${user.name}"> 
+        // might be able to integrate image in card later
         card.innerHTML = `
-            <img src="https://via.placeholder.com/100" alt="${user.name}">
-            <h3>${user.name}</h3>
-            <p class="muted">ID: ${user.uid.substring(0, 8)}</p>
-            <p class="elo">ELO: ${user.elo_rating}</p>
-        `;
-        
+        <h3>${user.name}</h3>
+        <p class="elo">Rating: <strong>${user.elo_rating}</strong></p>
+        <span class="badge online">Online</span>
+    `;
+
         // Only allow challenging others, not yourself
-        if (user.uid !== currentUid) {
+        if (String(user.uid) !== String(currentUid)) {
+            card.style.cursor = 'pointer'; // Visual cue that it's clickable
             card.addEventListener('click', () => sendChallenge(user.uid));
         }
-        
+
         container.appendChild(card);
     });
 }
@@ -145,12 +149,12 @@ function sendChallenge(targetUid) {
         alert('Not connected to server');
         return;
     }
-    
+
     ws.send(JSON.stringify({
         action: 'challenge',
         target_uid: targetUid
     }));
-    
+
     setStatus('Challenge sent...', 'info');
 }
 
@@ -164,24 +168,24 @@ function showChallengeModal(fromUid, fromName) {
 // [ADDED] Accept incoming challenge
 function acceptChallenge() {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    
+
     ws.send(JSON.stringify({
         action: 'accept',
         challenger_uid: challengerUid
     }));
-    
+
     document.getElementById('challenge-modal').classList.remove('active');
 }
 
 // [ADDED] Decline incoming challenge
 function declineChallenge() {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    
+
     ws.send(JSON.stringify({
         action: 'decline',
         challenger_uid: challengerUid
     }));
-    
+
     document.getElementById('challenge-modal').classList.remove('active');
     challengerUid = null;
 }
@@ -190,21 +194,21 @@ function declineChallenge() {
 function startMatch(data) {
     currentRoomId = data.room_id;
     opponentUid = data.p1_uid === currentUid ? data.p2_uid : data.p1_uid;
-    
+
     // Determine symbols: first player is X, second is O
     mySymbol = data.p1_uid === currentUid ? 'X' : 'O';
     const oppSymbol = mySymbol === 'X' ? 'O' : 'X';
-    
+
     document.getElementById('your-symbol').textContent = mySymbol;
     document.getElementById('opponent-symbol').textContent = oppSymbol;
     document.getElementById('opponent-name-game').textContent = 'Opponent';
-    
+
     // Clear board
     clearBoard();
-    
+
     // Show game modal
     document.getElementById('game-modal').classList.add('active');
-    
+
     // Update turn status
     updateTurnStatus(data.turn);
 }
@@ -221,7 +225,7 @@ function clearBoard() {
 // [ADDED] Update board display after move
 function updateBoard(board, turn) {
     const cells = document.querySelectorAll('.cell');
-    
+
     board.forEach((value, index) => {
         if (value) {
             cells[index].textContent = value === currentUid ? mySymbol : (mySymbol === 'X' ? 'O' : 'X');
@@ -229,7 +233,7 @@ function updateBoard(board, turn) {
             cells[index].classList.add(value === currentUid ? (mySymbol === 'X' ? 'x' : 'o') : (mySymbol === 'X' ? 'o' : 'x'));
         }
     });
-    
+
     updateTurnStatus(turn);
 }
 
@@ -248,7 +252,7 @@ function updateTurnStatus(turn) {
 // [ADDED] Handle cell click for making moves
 function handleCellClick(cellIndex) {
     if (!currentRoomId) return;
-    
+
     ws.send(JSON.stringify({
         action: 'move',
         room_id: currentRoomId,
@@ -259,18 +263,18 @@ function handleCellClick(cellIndex) {
 // [ADDED] Handle game end
 function endGame(data) {
     const { winner, board } = data;
-    
+
     // Update board one final time
     updateBoard(board, null);
-    
+
     // Close game modal
     setTimeout(() => {
         document.getElementById('game-modal').classList.remove('active');
-        
+
         // Show game over modal
         const titleEl = document.getElementById('gameover-title');
         const msgEl = document.getElementById('gameover-message');
-        
+
         if (winner === 'Draw') {
             titleEl.textContent = '🤝 Draw!';
             msgEl.textContent = "It's a tie!";
@@ -286,23 +290,23 @@ function endGame(data) {
             document.getElementById('elo-delta').textContent = '-Rating';
             document.getElementById('elo-delta').classList.add('negative');
         }
-        
+
         document.getElementById('gameover-modal').classList.add('active');
     }, 500);
-    
+
     currentRoomId = null;
 }
 
 // [ADDED] Forfeit current match
 function forfeitMatch() {
     if (!currentRoomId) return;
-    
+
     if (confirm('Are you sure you want to forfeit? You will lose ELO points.')) {
         ws.send(JSON.stringify({
             action: 'forfeit',
             room_id: currentRoomId
         }));
-        
+
         document.getElementById('game-modal').classList.remove('active');
         currentRoomId = null;
     }
@@ -321,22 +325,22 @@ async function loadLeaderboard() {
     try {
         const res = await fetch('/api/leaderboard');
         const data = await res.json();
-        
+
         const tbody = document.getElementById('leaderboard-body');
         tbody.innerHTML = '';
-        
+
         data.forEach((user, index) => {
             const tr = document.createElement('tr');
             const rank = index + 1;
             const rankClass = rank <= 3 ? `rank-${rank}` : '';
-            
+
             tr.innerHTML = `
                 <td><span class="rank-badge ${rankClass}">${rank}</span></td>
                 <td>${user.name}</td>
                 <td><strong>${user.elo_rating}</strong></td>
                 <td><span class="${user.is_online ? 'online-status' : 'offline-status'}"></span></td>
             `;
-            
+
             tbody.appendChild(tr);
         });
     } catch (e) {
@@ -363,43 +367,58 @@ function setStatus(msg, cls) {
     }
 }
 
+async function fetchOnlinePlayers() {
+    try {
+        const response = await fetch('/api/online-players', {method: 'GET'});
+
+        if (!response.ok) throw new Error('Network response was not ok1');
+
+        const players = await response.json();
+        updateLobby(players); // Hook into your existing render function
+    } catch (error) {
+        console.error('Error fetching online players:', error);
+        const container = document.getElementById('lobby-container');
+        container.innerHTML = '<p class="status error">Failed to load players.2</p>';
+    }
+}
+
 // [ADDED] Setup all event listeners
 function setupEventListeners() {
     // Tab switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const target = btn.dataset.tab;
-            
+
             // Update tab buttons
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            
+
             // Update tab content
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.getElementById(`${target}-tab`).classList.add('active');
-            
+
             // Load leaderboard when switching to it
             if (target === 'leaderboard') {
                 loadLeaderboard();
             }
         });
     });
-    
+
     // Challenge modal buttons
     document.getElementById('accept-challenge').addEventListener('click', acceptChallenge);
     document.getElementById('decline-challenge').addEventListener('click', declineChallenge);
-    
+
     // Game board cells
     document.querySelectorAll('.cell').forEach((cell, index) => {
         cell.addEventListener('click', () => handleCellClick(index));
     });
-    
+
     // Forfeit button
     document.getElementById('forfeit-btn').addEventListener('click', forfeitMatch);
-    
+
     // Return to lobby button
     document.getElementById('return-lobby').addEventListener('click', returnToLobby);
-    
+
     // Logout button
     document.getElementById('logout-btn').addEventListener('click', logout);
 }

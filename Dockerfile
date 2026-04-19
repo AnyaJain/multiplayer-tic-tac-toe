@@ -16,13 +16,14 @@ RUN pip install --no-cache-dir \
     requests \
     pymongo \
     fastapi \
-    uvicorn \
+    'uvicorn[standard]' \
     pillow \
     mysql-connector-python \
     python-dotenv \
     numpy \
     face-recognition \
-    jinja2
+    jinja2 \
+    websockets
 
 RUN chmod -R 755 /app
 

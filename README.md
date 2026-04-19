@@ -65,6 +65,13 @@ npm init -y
 npm install express mysql2 cors
 ```
 
-
 # Useful Resources
 Shoutout slingacademy for actually useful mongodb tutorials
+
+python scraper.py
+
+uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --timeout-keep-alive 60
+
+mysql -u<usr> -p<pwd>
+USE <db>
