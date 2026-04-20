@@ -163,6 +163,7 @@ This project used generative AI tools (Claude and Gemini) for boilerplate genera
 ### Anya
 - Code: https://claude.ai/share/59fb1331-2ea5-4e2e-9c65-3e784b08f482
 - Hosting/debugging: https://claude.ai/share/3f7b5f35-9694-4284-a84f-7212330c3950
+- Useless Debugging: https://chatgpt.com/share/69e68b99-4458-83e8-9dc3-6494a3a3ad47 
 
 ### Arnav (Gemini Student Pro)
 
